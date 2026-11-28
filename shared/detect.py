@@ -12,14 +12,14 @@ minimum_confidence = 0.25
 side_of_threshold = 0.05
 max_relation_objects = 10
 
-loded_models = {}
+loaded_models = {}
 
 
 def load_model(weights=default_model):
-    if weights not in loded_models: # if the model haven't been loaded yet
+    if weights not in loaded_models: # if the model haven't been loaded yet
         from ultralytics import YOLO
-        loded_models[weights] = YOLO(weights)
-    return loded_models[weights]
+        loaded_models[weights] = YOLO(weights)
+    return loaded_models[weights]
 
 def run_model(image_path, weights=default_model): #run model on one image
     model = load_model(weights)
@@ -117,7 +117,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Detect objects in one image.")  # set up the command-line reader
     parser.add_argument("image", help="path to an image file") # image path argument
     parser.add_argument("--level", choices=detail_levels, default="standard", help="JSON detail level")  # detail level argument
-    parser.add_argument("--weights", default=model, help="YOLO weights file")  # model argument
+    parser.add_argument("--weights", default=default_model, help="YOLO weights file")  # model argument
     args = parser.parse_args()  # read what the user typed
  
     image_id = Path(args.image).stem  # use the file name without its extension as a temporary ID

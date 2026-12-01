@@ -1,0 +1,36 @@
+<!doctype html> 
+<html lang="en">  
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- scale to fit phone screens -->
+  <title>Photo library</title>  <!-- the text on the browser tab -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">  <!-- our styles, from server/static/style.css -->
+</head>
+<body> 
+  <h1>Photo library</h1> 
+
+  <form method="get" action="/">  <!-- search box; sends ?label=... back to this same page -->
+    <input name="label" value="{{ label }}" placeholder="Search by object, e.g. dog">  <!-- keeps the last search typed in -->
+    <button type="submit">Search</button>  <!-- runs the search -->
+    {% if label %}<a href="/">Show all</a>{% endif %}  <!-- only shown while a search is active -->
+  </form>
+
+  {% if not photos %}  <!-- nothing to show? -->
+    <p>No photos{% if label %} containing "{{ label }}"{% endif %} yet.</p>  <!-- friendly empty message -->
+  {% endif %}
+
+  <div class="grid">  <!-- the photo cards, laid out in a grid -->
+    {% for p in photos %}  <!-- one card per photo record -->
+      <a class="card" href="/photos/{{ p.image_id }}">  <!-- the whole card links to the photo's page -->
+        {% if p.thumbnail %}  <!-- a thumbnail exists? -->
+          <img src="/photos/{{ p.image_id }}/thumbnail" alt="Thumbnail of {{ p.image_id }}">  <!-- show it -->
+        {% else %}
+          <div class="placeholder">{{ p.status }}</div>  <!-- otherwise show the status, e.g. "queued" -->
+        {% endif %}
+        <div class="labels">{{ p.labels | join(", ") or "no objects yet" }}</div>  <!-- e.g. "chair, dog" -->
+        <div class="meta">{{ p.processed_on or "-" }} · {{ p.status }}</div>  <!-- where it ran, and its status -->
+      </a>
+    {% endfor %}
+  </div>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- scale to fit phone screens -->
   <title>Photo library</title>  <!-- the text on the browser tab -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">  <!-- our styles, from server/static/style.css -->
+  <style>{% include "style.css" %}</style>  <!-- paste style.css into the page -->
 </head>
 <body> 
   <h1>Photo library</h1> 

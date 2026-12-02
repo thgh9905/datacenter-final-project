@@ -1,0 +1,13 @@
+body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; color: #222; }
+form { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }  
+input { flex: 1; padding: 8px; font-size: 16px; } 
+button { padding: 8px 16px; font-size: 16px; cursor: pointer; } 
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }  
+.card { border: 1px solid #ddd; border-radius: 8px; padding: 8px; text-decoration: none; color: inherit; }  /* a bordered box per photo */
+.card img, .placeholder { width: 100%; height: 140px; object-fit: cover; border-radius: 4px; }  /* same-size thumbnails, cropped to fit */
+.placeholder { display: flex; align-items: center; justify-content: center; background: #f2f2f2; color: #777; }  /* gray box with centered status */
+.labels { font-weight: 600; margin-top: 6px; }  /* object names stand out */
+.meta { font-size: 13px; color: #666; }  /* smaller gray details */
+img.full { max-width: 100%; border-radius: 8px; }  /* full photo never wider than the page */
+table { border-collapse: collapse; margin: 12px 0; } 
+th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }  /* cell borders and spacing */

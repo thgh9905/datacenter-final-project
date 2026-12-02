@@ -4,7 +4,7 @@
   <meta charset="utf-8">  <!-- support every character -->
   <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- fit phone screens -->
   <title>Photo {{ photo.image_id }}</title>  <!-- text on the browser tab -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">  <!-- our styles -->
+  <style>{% include "style.css" %}</style>  <!-- paste style.css into the page -->
 </head>
 <body>  <!-- everything shown on screen -->
   <p><a href="/">← Back to library</a></p>  <!-- link back to the list -->

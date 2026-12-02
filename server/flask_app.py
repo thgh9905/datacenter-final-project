@@ -5,14 +5,14 @@ import re
 import tempfile
 import uuid
 from pathlib import Path
-from flask import flask, response, abort, jsonify, render_template, request
+from flask import Flask, response, abort, jsonify, render_template, request
 from shared import config, database, storage
 
 from google.api_core.exceptions import NotFound
 from google.cloud import pubsub_v1
 
 detail_levels = ("basic", "standard", "detailed")
-processed_on = ("local", "cloud")
+processed_on_options = ("local", "cloud")
 allowed_extensions = {".jpg", ".jpeg", ".png"}
 id_characters = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
@@ -62,8 +62,8 @@ def upload_image():  # handles both the local path and the cloud path
     
     if detail_level not in detail_levels:  #edge case
         return error(f"detail_level must be one of {detail_levels}")  # say which values are allowed
-    if processed_on not in processed_on:  #edge case 
-        return error(f"processed_on must be one of {processed_on}")  # say which values are allowed
+    if processed_on not in processed_on_options:  #edge case 
+        return error(f"processed_on must be one of {processed_on_options}")  # say which values are allowed
 
     image_id = request.form.get("image_id") or uuid.uuid4().hex[:12]  # the local client sends its own ID, if not, make one
     if not id_characters.match(image_id):  #edge case
@@ -128,8 +128,8 @@ def add_timing(image_id):
 @app.get("/api/timings")  # the decision engine asks for recent timings here
 def get_timing():
     processed_on = request.args.get("processed_on", "local")
-    if processed_on not in processed_on:
-        return error(f"processed_on must be one of {processed_on}")
+    if processed_on not in processed_on_options:
+        return error(f"processed_on must be one of {processed_on_options}")
 
 
 # Website paths

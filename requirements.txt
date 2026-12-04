@@ -1,8 +1,8 @@
-ultralytics  # YOLOv8 object detection (client and workers)
-pillow  # opens images and makes thumbnails
-requests  # client.py and decision.py talk to the Flask server
-flask  # the web server and REST API
-gunicorn  # runs Flask properly on the server VM
-google-cloud-storage  # Cloud Storage: photos, thumbnails, JSON
-google-cloud-firestore  # Firestore: one record per photo
-google-cloud-pubsub  # Pub/Sub: the job queue
+ultralytics
+pillow
+requests
+flask
+gunicorn
+google-cloud-storage
+google-cloud-firestore
+google-cloud-pubsub

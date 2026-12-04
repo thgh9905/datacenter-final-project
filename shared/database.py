@@ -80,7 +80,7 @@ def recent_timings(processed_on, limit=20):  # recent finished jobs from one pat
     for snapshot in query.stream():  # look through them, newest first
         record = snapshot.to_dict()  # the record as a dictionary
         if record.get("status") == "done" and record.get("processed_on") == processed_on:  # keep only finished ones from the path we asked about
-            timings.append({key: record.get(key) for key in ("processing_ms", "upload_ms", "queue_ms", "file_size")})  # just the timing fields
+            timings.append({key: record.get(key) for key in ("processing_ms", "upload_ms", "queue_ms", "wait_ms", "file_size")})  # just the timing fields
         if len(timings) == limit:  # have enough of them
             break 
     return timings

@@ -5,7 +5,7 @@ import re
 import tempfile
 import uuid
 from pathlib import Path
-from flask import Flask, response, abort, jsonify, render_template, request
+from flask import Flask, Response, abort, jsonify, render_template, request
 from shared import config, database, storage
 
 from google.api_core.exceptions import NotFound
@@ -117,7 +117,7 @@ def add_timing(image_id):
     if database.get_photo(image_id) is None:  # edge case, if there's no photo
         return error("no such image", 404)
     data = request.get_json(silent=True) or {}  # the JSON body
-    allowed = {key: data[key] for key in ("upload_ms", "queue_ms") if isinstance(data.get(key), (int, float))}  # only keep known fields
+    allowed = {key: data[key] for key in ("upload_ms", "queue_ms", "wait_ms") if isinstance(data.get(key), (int, float))}  # only keep known fields
     if not allowed:  # if there's nothing usable sent
         return error("send upload_ms and/or queue_ms as numbers") 
     database.update_photo(image_id, **allowed)  # save them on the record
@@ -130,6 +130,8 @@ def get_timing():
     processed_on = request.args.get("processed_on", "local")
     if processed_on not in processed_on_options:
         return error(f"processed_on must be one of {processed_on_options}")
+    limit = min(max(request.args.get("limit", 20, type=int), 1), 100) 
+    return jsonify(database.recent_timings(processed_on, limit))
 
 
 # Website paths

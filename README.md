@@ -1,22 +1,6 @@
 # OffloadSpotter
 
-An adaptive local/cloud object detection service. For each photo, the client
-estimates whether running YOLOv8n on the local computer or on worker VMs in
-Google Cloud will produce a result sooner (including network upload time) and
-sends the photo to the faster option. Every photo and its detected objects end
-up in one website that can be browsed and searched by object.
-
-ECEN 5253 final project · Thomas Ghirmatsion · individual project
-
-## Datacenter technologies used
-
-| Technology | Service | Where in the code |
-|---|---|---|
-| Virtual machines | Google Compute Engine | One VM runs the Flask server; worker VMs run `worker/worker.py` |
-| Storage service | Google Cloud Storage | `shared/storage.py`: photos, thumbnails, JSON results |
-| Database | Google Firestore | `shared/database.py`: one record per photo (status, labels, timings) |
-| Message queue | Google Pub/Sub | `server/flask_app.py` publishes jobs; `worker/worker.py` pulls them |
-| RPC/API interface | REST API (Flask) | `server/flask_app.py`; called by `client/client.py` and `client/decision.py` |
+Thomas Ghirmatsion · Individual Project
 
 ## Project layout
 
@@ -48,7 +32,7 @@ file directly (for example `python client/client.py`) fails with
 
 - Linux or macOS, Python 3.10 or newer
 - The Google Cloud CLI (`gcloud`), logged in to a project with billing enabled
-  (on Ubuntu: `sudo snap install google-cloud-cli --classic`)
+  - (on Ubuntu: `sudo snap install google-cloud-cli --classic`)
 
 ## 1. Install
 
@@ -59,25 +43,25 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu  
 pip install -r requirements.txt                                              # everything else, including YOLO
 ```
 
-## 2. Set up Google Cloud (one time)
+## 2. Set up Google Cloud (you only need to do this once)
 
 ```bash
-gcloud auth login                                                            # log the gcloud command in
-gcloud config set project YOUR_PROJECT_ID                                    # choose your project
-gcloud auth application-default login                                        # let the Python code use your account
-gcloud auth application-default set-quota-project YOUR_PROJECT_ID            # bill API calls to the same project
-gcloud services enable storage.googleapis.com pubsub.googleapis.com firestore.googleapis.com compute.googleapis.com   # turn on the 4 services
-gcloud storage buckets create gs://YOUR_BUCKET_NAME --location=us-west3      # photo storage (bucket names are global; pick a unique one)
-gcloud firestore databases create --location=us-west3                       # the database (Native mode)
+gcloud auth login                                                          
+gcloud config set project YOUR_PROJECT_ID                                    # choose the project
+gcloud auth application-default login                                       
+gcloud auth application-default set-quota-project YOUR_PROJECT_ID            # I had to bill the API calls to the same project
+gcloud services enable storage.googleapis.com pubsub.googleapis.com firestore.googleapis.com compute.googleapis.com   # Enable the 4 services
+gcloud storage buckets create gs://YOUR_BUCKET_NAME --location=us-west3      # photo storage, us-west3 is close to where I'm at
+gcloud firestore databases create --location=us-west3                       # the database
 gcloud pubsub topics create jobs                                             # the job queue
-gcloud pubsub subscriptions create jobs-sub --topic=jobs --ack-deadline=60  # where workers pull jobs
+gcloud pubsub subscriptions create jobs-sub --topic=jobs --ack-deadline=60  # where the workers pull jobs
 ```
 
 Then create `.env` from the template and fill in your project ID and bucket name:
 
 ```bash
-cp .env.example .env                                                         # copy the template
-nano .env                                                                    # set GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
+cp .env.example .env                                                         # copy the example env file
+nano .env                                                                    # you can use any text editor here, you just need to set GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
 ```
 
 ## 3. Get test photos
@@ -114,20 +98,20 @@ python -c "from shared import database; database.get_collection().document('db-t
 Use three terminals. In each one, first run `source venv/bin/activate`.
 
 ```bash
-python -m server.flask_app                     # terminal 1: server at http://127.0.0.1:8080
+python -m server.flask_app                     # terminal 1: server at localhost http://127.0.0.1:8080
 ```
 
 ```bash
-python -m worker.worker                        # terminal 2: wait for "listening on projects/.../jobs-sub"
+python -m worker.worker                        # terminal 2
 ```
 
 ```bash
 python -m client.client photos/test --mode cloud   # terminal 3: every photo through the worker
-python -m client.client photos/test --mode local   # every photo on this computer
-python -m client.client photos/test --mode auto    # decision.py chooses for each photo
+python -m client.client photos/test --mode local   # every photo processed locally
+python -m client.client photos/test --mode auto    # let the client (decision.py) choose where to process each photo
 ```
 
-Open http://127.0.0.1:8080 to see the photo library. Each client line ends in
+Open http://127.0.0.1:8080 (localhost) to see the photo library. Each client line ends in
 `done`, and the client prints where its CSV timing log was saved (`runs/...`).
 
 ## 6. Deploy to Google Cloud VMs
@@ -138,8 +122,8 @@ jobs away from the VM workers.
 Create one server VM and two worker VMs, and open port 8080:
 
 ```bash
-gcloud compute instances create web-server worker-1 worker-2 --zone=us-west3-a --machine-type=e2-standard-2 --boot-disk-size=20GB --image-family=debian-12 --image-project=debian-cloud --scopes=cloud-platform --tags=offload   # 3 VMs; cloud-platform lets them use the services
-gcloud compute firewall-rules create allow-8080 --allow=tcp:8080 --target-tags=offload --source-ranges=0.0.0.0/0   # let browsers reach port 8080
+gcloud compute instances create web-server worker-1 worker-2 --zone=us-west3-a --machine-type=e2-standard-2 --boot-disk-size=20GB --image-family=debian-12 --image-project=debian-cloud --scopes=cloud-platform --tags=offload   # 3 VMs, cloud-platform lets them use the services
+gcloud compute firewall-rules create allow-8080 --allow=tcp:8080 --target-tags=offload --source-ranges=0.0.0.0/0   # firewall rule to open up port 8080
 ```
 
 Copy the project to each VM (`.env` is not in git, so this bundle carries it).
@@ -176,7 +160,7 @@ tail -3 worker.log                                                           # s
 **From your computer:**
 
 ```bash
-gcloud compute instances list                                                # note web-server's EXTERNAL_IP
+gcloud compute instances list                                                # take note of web-server's EXTERNAL_IP
 export SERVER_URL=http://EXTERNAL_IP:8080                                    # client.py uses this as its server
 python -m client.client photos/test --mode cloud                             # 4 photos through the VM workers
 ```
@@ -244,7 +228,7 @@ Every 10th decision tries the other path, so its timings stay current.
 | Cloud photos stay "queued" | No worker is running: check `worker.log` on the worker VMs |
 | Website does not load | Use `http://`, check the `allow-8080` firewall rule, and check `server.log` |
 
-## Clean up
+## Clean things up and revert everything back
 
 ```bash
 gcloud compute instances delete web-server worker-1 worker-2 --zone=us-west3-a   # delete the VMs (they cost money while running)

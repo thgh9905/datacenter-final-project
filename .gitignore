@@ -1,0 +1,16 @@
+# My environment settings with your project ID and bucket name
+.env
+
+# Python's private environment and compiled files
+venv/
+__pycache__/
+
+# YOLO model files (these are downloaded automatically)
+*.pt
+
+# Timing logs, test photos, datasets and deployment bundles
+runs/
+photos/
+coco128/
+coco128.zip
+*.tgz

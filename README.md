@@ -30,8 +30,8 @@ gcloud pubsub subscriptions create jobs-sub --topic=jobs --ack-deadline=60
 Then create `.env` from the template and fill in your project ID and bucket name:
 
 ```bash
-cp .env.example .env                         # copy the example env file
-nano .env                                    # you can use any text editor here, you just need to set values for GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
+cp .env.example .env         # copy the example env file
+nano .env                  # you can use any text editor here, you just need to set values for GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
 ```
 
 ## 3. Get a Dataset of the test photos
@@ -58,8 +58,8 @@ Any folder containing `.jpg`/`.png` photos can also work.
 
 ```bash
 python -m shared.detect photos/test/$(ls photos/test | head -1) --level detailed   # YOLO only, prints the JSON (first run downloads yolov8n.pt)
-python -m shared.storage photos/test/$(ls photos/test | head -1)    # uploads to the bucket and reads JSON back
-python -m shared.database                                           # writes a test record and searches it
+python -m shared.storage photos/test/$(ls photos/test | head -1)  # uploads to the bucket and reads JSON back
+python -m shared.database                                          # writes a test record and searches it
 python -c "from shared import database; database.get_collection().document('db-test').delete()"   # removes that test record so it can't affect timings
 ```
 

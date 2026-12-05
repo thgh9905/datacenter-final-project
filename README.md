@@ -60,13 +60,13 @@ mkdir -p photos/test && cp $(ls -d photos/all/* | head -4) photos/test/     # a 
 
 Any folder containing `.jpg`/`.png` photos can also work.
 
-## 4. Quick checks (each piece alone)
+## 4. Quick testing (each piece alone)
 
 ```bash
-python -m shared.detect photos/test/$(ls photos/test | head -1) --level detailed   # YOLO only; prints the JSON (first run downloads yolov8n.pt)
+python -m shared.detect photos/test/$(ls photos/test | head -1) --level detailed   # YOLO only, prints the JSON (first run downloads yolov8n.pt)
 python -m shared.storage photos/test/$(ls photos/test | head -1)                   # uploads to the bucket and reads JSON back
 python -m shared.database                                                          # writes a test record and searches it
-python -c "from shared import database; database.get_collection().document('db-test').delete()"   # remove that test record so it can't affect timings
+python -c "from shared import database; database.get_collection().document('db-test').delete()"   # removes that test record so it can't affect timings
 ```
 
 ## 5. Run everything on one computer

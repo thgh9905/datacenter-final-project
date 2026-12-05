@@ -4,7 +4,7 @@
 
 OffloadSpotter is a service that can detect objects in a user’s photo that’s processed either locally, or by workers in Google Cloud VMs, which is determined automatically by which option the client predicts will finish sooner. Every photo processed, and its results, ends up in a website, which acts as a library where the user can browse and search for photos and see which objects are found in each one.  
 
-## 1. Install
+## 1. Install Dependencies
 Run every command below from the project's root directory.
 ```bash
 python3 -m venv venv                                                         # create a private Python environment
@@ -34,7 +34,7 @@ cp .env.example .env                                                         # c
 nano .env                                                                    # you can use any text editor here, you just need to set values for GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
 ```
 
-## 3. Get test photos
+## 3. Get a Dataset of the test photos
 
 The experiments use COCO128 (the first 128 images of COCO's 2017 training set),
 sorted into simple scenes (1–2 objects) and busy scenes (8+ objects):
@@ -63,7 +63,7 @@ python -m shared.database                                                       
 python -c "from shared import database; database.get_collection().document('db-test').delete()"   # removes that test record so it can't affect timings
 ```
 
-## 5. Run everything on one computer
+## 5. Run everything locally
 
 Use three terminals. In each one, first activate the virtual environment. Run `source venv/bin/activate`.
 
@@ -84,10 +84,7 @@ python -m client.client photos/test --mode auto    # let the client (decision.py
 Open http://127.0.0.1:8080 (localhost) to see the photo library. Each client line ends in
 `done`, and the client prints where its CSV timing log was saved (`runs/...`).
 
-## 6. Deploy to Google Cloud VMs
-
-Stop any local worker first: it listens on the same subscription and would take
-jobs away from the VM workers.
+## 6. Deploy to the Google Cloud Compute VMs
 
 Create one server VM and two worker VMs, and open port 8080:
 

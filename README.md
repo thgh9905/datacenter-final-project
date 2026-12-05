@@ -70,8 +70,8 @@ The experiments use COCO128 (the first 128 images of COCO's 2017 training set),
 sorted into simple scenes (1–2 objects) and busy scenes (8+ objects):
 
 ```bash
-curl -L https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip -o coco128.zip   # about 7 MB
-unzip -q coco128.zip                                                         # creates coco128/
+curl -L https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip -o coco128.zip   # should be about 7 MB
+unzip -q coco128.zip                                                         
 mkdir -p photos/all                                                          # the folder the client reads
 for label in coco128/labels/train2017/*.txt; do                              # one label file per image
   count=$(wc -l < "$label")                                                  # number of objects in the image

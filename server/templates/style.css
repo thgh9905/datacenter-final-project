@@ -1,13 +1,65 @@
-body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; color: #222; }
-form { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }  
-input { flex: 1; padding: 8px; font-size: 16px; } 
-button { padding: 8px 16px; font-size: 16px; cursor: pointer; } 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }  
-.card { border: 1px solid #ddd; border-radius: 8px; padding: 8px; text-decoration: none; color: inherit; }  /* a bordered box per photo */
-.card img, .placeholder { width: 100%; height: 140px; object-fit: cover; border-radius: 4px; }  /* same-size thumbnails, cropped to fit */
+body { font-family: system-ui, sans-serif; margin: 0; color: #222; background: #fff; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column; }  /* readable font and spacing, white page; full window height */
+main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 16px 40px; box-sizing: border-box; }  /* centered content; grows so the footer stays at the bottom */
+a { color: inherit; }  /* links use the text color instead of default blue */
+h1 { font-size: 28px; margin: 0; }  /* page heading */
+h2 { font-size: 18px; margin: 0 0 10px; }  /* section headings */
+.muted { color: #777; }  /* quiet gray text */
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }  /* numbers line up in the box column */
+
+/* top bar and footer */
+.site-header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid #ddd; }  /* bar across the top */
+.brand { font-weight: 700; font-size: 20px; text-decoration: none; }  /* project name */
+.tagline { color: #666; font-size: 14px; }  /* gray description beside the name */
+.site-footer { text-align: center; color: #777; font-size: 13px; padding: 20px 16px; border-top: 1px solid #ddd; }  /* small credit line */
+
+/* headings */
+.page-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }  /* heading and its badge on one line */
+.count { font-size: 13px; font-weight: 400; color: #666; background: #f2f2f2; border-radius: 999px; padding: 2px 10px; }  /* small gray pill, e.g. "12 photos" */
+.status { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #222; border: 1px solid #ddd; border-radius: 999px; padding: 1px 8px; }  /* pill such as DONE or QUEUED */
+.back { margin: 0 0 8px; font-size: 14px; }  /* back link above the heading */
+.back a { color: #666; text-decoration: none; }  /* gray, no underline */
+.back a:hover { color: #222; }  /* darker on hover */
+
+/* search */
+.search { display: flex; gap: 8px; margin-bottom: 20px; align-items: center; }  /* search box and button in one row */
+.search input { flex: 1; padding: 10px 14px; font-size: 16px; border: 1px solid #ddd; border-radius: 8px; }  /* rounded search box; 16px stops phones zooming in */
+.search input:focus { outline: 2px solid #222; outline-offset: 1px; border-color: #222; }  /* clear outline while typing */
+button, .button { display: inline-block; padding: 10px 18px; font-size: 15px; font-weight: 600; color: #fff; background: #222; border: 0; border-radius: 8px; cursor: pointer; text-decoration: none; }  /* dark button */
+button:hover, .button:hover { background: #444; }  /* slightly lighter on hover */
+.clear { color: #666; font-size: 14px; }  /* "Show all" link */
+
+/* photo grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }  /* as many 200px+ columns as fit */
+.card { display: flex; flex-direction: column; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; text-decoration: none; color: inherit; background: #fff; transition: transform 0.15s, box-shadow 0.15s; }  /* a bordered box per photo */
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); }  /* lifts slightly on hover */
+.card img, .placeholder { width: 100%; height: 150px; object-fit: cover; display: block; }  /* same-size thumbnails, cropped to fit */
 .placeholder { display: flex; align-items: center; justify-content: center; background: #f2f2f2; color: #777; }  /* gray box with centered status */
-.labels { font-weight: 600; margin-top: 6px; }  /* object names stand out */
-.meta { font-size: 13px; color: #666; }  /* smaller gray details */
-img.full { max-width: 100%; border-radius: 8px; }  /* full photo never wider than the page */
-table { border-collapse: collapse; margin: 12px 0; } 
-th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }  /* cell borders and spacing */
+.card-body { flex: 1; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }  /* text area under the picture; fills the card's height */
+.meta { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #666; }  /* status on the left, where it ran on the right; pinned to the card's bottom */
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }  /* tags wrap onto new lines */
+.chip { font-size: 13px; background: #f2f2f2; border: 1px solid #ddd; border-radius: 999px; padding: 1px 9px; }  /* one small tag */
+.chip.more { color: #666; } 
+
+.empty { text-align: center; padding: 40px 16px; border: 1px dashed #ddd; border-radius: 10px; background: #f2f2f2; }  /* dashed box when nothing matches */
+.empty-title { font-weight: 600; margin: 0 0 4px; }  /* first line of the message */
+.empty p { margin: 0; }  /* no extra gaps */
+
+img.full { display: block; width: 100%; height: 480px; object-fit: contain; background: #f2f2f2; border-radius: 10px; margin-bottom: 20px; }  /* every photo gets the same 480px-tall frame; the photo fits inside without stretching */
+.side-by-side { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-bottom: 20px; }  /* the two panels sit next to each other, and stack on narrow screens */
+.panel { border: 1px solid #ddd; border-radius: 10px; padding: 16px; }  /* a bordered box around each section */
+.panel.wide { margin-bottom: 20px; }  /* the relations box spans the page */
+.relations { columns: 2; column-gap: 32px; margin: 0; padding-left: 18px; }  /* relations in two columns to save space */
+.relations li { margin-bottom: 4px; break-inside: avoid; }  /* keep each relation on one column */
+
+table { border-collapse: separate; border-spacing: 0; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }  /* rounded table outline */
+th, td { padding: 7px 12px; text-align: left; border-bottom: 1px solid #ddd; }  /* cell spacing and row lines */
+tr:last-child th, tr:last-child td { border-bottom: 0; }  /* no double line at the bottom */
+th { background: #f2f2f2; font-weight: 600; }  /* gray header cells */
+
+@media (max-width: 600px) {  /* narrow screens only */
+  .relations { columns: 1; }  /* one column of relations */
+  img.full { height: 300px; }  /* shorter photo frame */
+  .site-header { padding: 12px 16px; }  /* less side padding */
+  .side-by-side .panel { width: 100%; box-sizing: border-box; }  /* panels use the full width */
+}

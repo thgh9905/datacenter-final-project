@@ -1,36 +1,60 @@
-<!doctype html> 
-<html lang="en">  
-<head>
-  <meta charset="utf-8">
+<!doctype html>  <!-- tells the browser this is a modern HTML page -->
+<html lang="en">  <!-- the page is in English -->
+<head>  <!-- page settings, not shown on screen -->
+  <meta charset="utf-8">  <!-- support every character -->
   <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- scale to fit phone screens -->
-  <title>Photo library</title>  <!-- the text on the browser tab -->
+  <title>OffloadSpotter · Photo library</title>  <!-- the text on the browser tab -->
   <style>{% include "style.css" %}</style>  <!-- paste style.css into the page -->
 </head>
-<body> 
-  <h1>Photo library</h1> 
+<body>
+  <header class="site-header">  <!-- bar across the top of the page -->
+    <a class="brand" href="/">OffloadSpotter</a> 
+    <span class="tagline">Adaptive local/cloud photo object detection</span> 
+  </header>
 
-  <form method="get" action="/">  <!-- search box; sends ?label=... back to this same page -->
-    <input name="label" value="{{ label }}" placeholder="Search by object, e.g. dog">  <!-- keeps the last search typed in -->
-    <button type="submit">Search</button>  <!-- runs the search -->
-    {% if label %}<a href="/">Show all</a>{% endif %}  <!-- only shown while a search is active -->
-  </form>
+  <main>  
+    <div class="page-title"> 
+      <h1>Photo library</h1> 
+      <span class="count">{{ photos | length }} photo{{ "" if photos | length == 1 else "s" }}{% if label %} with “{{ label }}”{% endif %}</span>
+    </div>
 
-  {% if not photos %}  <!-- nothing to show? -->
-    <p>No photos{% if label %} containing "{{ label }}"{% endif %} yet.</p>  <!-- friendly empty message -->
-  {% endif %}
+    <form class="search" method="get" action="/">  <!-- search box -->
+      <input name="label" value="{{ label }}" placeholder="Search by object, e.g. dog, car, person" aria-label="Search by object">  <!-- keeps the last search typed in -->
+      <button type="submit">Search</button>  <!-- runs the search -->
+      {% if label %}<a class="clear" href="/">Show all</a>{% endif %}  <!-- only shown while a search is active -->
+    </form>
 
-  <div class="grid">  <!-- the photo cards, laid out in a grid -->
-    {% for p in photos %}  <!-- one card per photo record -->
-      <a class="card" href="/photos/{{ p.image_id }}">  <!-- the whole card links to the photo's page -->
-        {% if p.thumbnail %}  <!-- a thumbnail exists? -->
-          <img src="/photos/{{ p.image_id }}/thumbnail" alt="Thumbnail of {{ p.image_id }}">  <!-- show it -->
-        {% else %}
-          <div class="placeholder">{{ p.status }}</div>  <!-- otherwise show the status, e.g. "queued" -->
-        {% endif %}
-        <div class="labels">{{ p.labels | join(", ") or "no objects yet" }}</div>  <!-- e.g. "chair, dog" -->
-        <div class="meta">{{ p.processed_on or "-" }} · {{ p.status }}</div>  <!-- where it ran, and its status -->
-      </a>
-    {% endfor %}
-  </div>
+    {% if not photos %}  <!-- nothing to show? -->
+      <div class="empty">  <!-- a friendly box instead of a blank page -->
+        <p class="empty-title">No photos{% if label %} containing “{{ label }}”{% endif %}.</p>  <!-- what happened -->
+        <p class="muted">{% if label %}Try another object name, or show all photos.{% else %}Run the client on a folder of photos and they will appear here.{% endif %}</p>  <!-- what to do next -->
+      </div>
+    {% endif %}
+
+    <div class="grid">  <!-- the photo cards, laid out in a grid -->
+      {% for p in photos %}  <!-- one card per photo record -->
+        <a class="card" href="/photos/{{ p.image_id }}">  <!-- the whole card links to the photo's page -->
+          {% if p.thumbnail %}  <!-- if a thumbnail exists -->
+            <img src="/photos/{{ p.image_id }}/thumbnail" alt="Thumbnail of {{ p.image_id }}" loading="lazy">  <!-- show it; loading="lazy" loads images as you scroll -->
+          {% else %}
+            <div class="placeholder">{{ p.status }}…</div>  <!-- otherwise show the status, e.g. "queued…" -->
+          {% endif %}
+          <div class="card-body">  <!-- text under the picture -->
+            <div class="chips">  <!-- detected objects as small tags -->
+              {% for l in (p.labels or [])[:4] %}<span class="chip">{{ l }}</span>{% endfor %}  <!-- up to 4 labels -->
+              {% if (p.labels or []) | length > 4 %}<span class="chip more">+{{ p.labels | length - 4 }}</span>{% endif %}  <!-- "+2" if there are more -->
+              {% if not p.labels %}<span class="muted">no objects yet</span>{% endif %}  <!-- still waiting, or nothing found -->
+            </div>
+            <div class="meta">  <!-- status and where it ran -->
+              <span class="status">{{ p.status }}</span>  <!-- done, queued, processing, or failed -->
+              <span>{{ p.processed_on or "-" }}</span>  <!-- local or cloud -->
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </main>
+
+  <footer class="site-footer">OffloadSpotter</footer>
 </body>
 </html>

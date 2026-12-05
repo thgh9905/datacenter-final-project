@@ -3,41 +3,64 @@
 <head>  <!-- page settings, not shown on screen -->
   <meta charset="utf-8">  <!-- support every character -->
   <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- fit phone screens -->
-  <title>Photo {{ photo.image_id }}</title>  <!-- text on the browser tab -->
+  <title>OffloadSpotter · Photo {{ photo.image_id }}</title>  <!-- text on the browser tab -->
   <style>{% include "style.css" %}</style>  <!-- paste style.css into the page -->
 </head>
-<body>  <!-- everything shown on screen -->
-  <p><a href="/">← Back to library</a></p>  <!-- link back to the list -->
-  <h1>Photo {{ photo.image_id }}</h1>  <!-- page heading -->
+<body>
+  <header class="site-header">  <!-- same top bar as the library page -->
+    <a class="brand" href="/">OffloadSpotter</a>  <!-- project name; links back home -->
+    <span class="tagline">Adaptive local/cloud object detection</span>  <!-- one-line description -->
+  </header>
 
-  <img class="full" src="/photos/{{ photo.image_id }}/original" alt="Photo {{ photo.image_id }}">  <!-- the full-size photo -->
+  <main>  <!-- the page's main content -->
+    <p class="back"><a href="/">← Back to library</a></p>  <!-- link back to the list -->
+    <div class="page-title">  <!-- heading with the status beside it -->
+      <h1>Photo {{ photo.image_id }}</h1>  <!-- page heading -->
+      <span class="status">{{ photo.status }}</span>  <!-- done, queued, processing, or failed -->
+    </div>
 
-  <table> 
-    <tr><th>Status</th><td>{{ photo.status }}</td></tr>
-    <tr><th>Processed on</th><td>{{ photo.processed_on or "-" }}</td></tr>
-    <tr><th>Detail level</th><td>{{ photo.detail_level }}</td></tr> 
-    <tr><th>Detection time</th><td>{% if photo.processing_ms is not none %}{{ photo.processing_ms }} ms{% else %}-{% endif %}</td></tr>
-    {% if photo.error %}<tr><th>Error</th><td>{{ photo.error }}</td></tr>{% endif %}  <!-- only shown if it failed -->
-  </table>
+    <img class="full" src="/photos/{{ photo.image_id }}/original" alt="Photo {{ photo.image_id }}">  <!-- the photo, shown in a fixed-size frame -->
 
-  {% if result and result.objects %}  <!-- standard or detailed: list every object -->
-    <h2>Objects</h2>  <!-- section heading -->
-    <table>  <!-- one row per object -->
-      <tr><th>Name</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr>  <!-- column headings -->
-      {% for o in result.objects %}  <!-- each detected object -->
-        <tr><td>{{ o.name }}</td><td>{{ "%.0f" | format(o.confidence * 100) }}%</td><td>{{ o.box | join(", ") }}</td></tr>  <!-- e.g. dog 1 · 91% · 34, 120, 310, 460 -->
-      {% endfor %}
-    </table>
-  {% elif photo.object_counts %}  <!-- basic level: only counts exist -->
-    <h2>Objects</h2>  <!-- section heading -->
-    <ul>{% for label, count in photo.object_counts.items() %}<li>{{ label }}: {{ count }}</li>{% endfor %}</ul>  <!-- e.g. "chair: 2" -->
-  {% endif %}
+    <div class="side-by-side">  <!-- puts the two tables next to each other -->
+      <section class="panel">  <!-- left column: the photo's details -->
+        <h2>Details</h2>  <!-- section heading, lined up with "Objects" -->
+        <table>  <!-- the record's main facts -->
+          <tr><th>Status</th><td>{{ photo.status }}</td></tr>  <!-- queued, processing, done, or failed -->
+          <tr><th>Processed on</th><td>{{ photo.processed_on or "-" }}</td></tr>  <!-- local or cloud -->
+          <tr><th>Detail level</th><td>{{ photo.detail_level }}</td></tr>  <!-- basic, standard, or detailed -->
+          <tr><th>Detection time</th><td>{% if photo.processing_ms is not none %}{{ photo.processing_ms }} ms{% else %}-{% endif %}</td></tr>  <!-- how long YOLO took -->
+          {% if photo.error %}<tr><th>Error</th><td>{{ photo.error }}</td></tr>{% endif %}  <!-- only shown if it failed -->
+        </table>
+      </section>
 
-  {% if result and result.relations %}  <!-- detailed level only -->
-    <h2>Where objects are</h2>  <!-- section heading -->
-    <ul>{% for r in result.relations %}<li>{{ r }}</li>{% endfor %}</ul>  <!-- e.g. "cup 1 is left of laptop 1" -->
-  {% endif %}
+      {% if result and result.objects %}  <!-- standard or detailed: list every object -->
+        <section class="panel">  <!-- right column: the objects -->
+          <h2>Objects <span class="count">{{ result.objects | length }}</span></h2>  <!-- section heading with how many were found -->
+          <table>  <!-- one row per object -->
+            <tr><th>Name</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr>  <!-- column headings -->
+            {% for o in result.objects %}  <!-- each detected object -->
+              <tr><td>{{ o.name }}</td><td>{{ "%.0f" | format(o.confidence * 100) }}%</td><td class="mono">{{ o.box | join(", ") }}</td></tr>  <!-- e.g. dog 1 · 91% · 34, 120, 310, 460 -->
+            {% endfor %}
+          </table>
+        </section>
+      {% elif photo.object_counts %}  <!-- basic level: only counts exist -->
+        <section class="panel">  <!-- right column: the object counts -->
+          <h2>Objects</h2>  <!-- section heading -->
+          <div class="chips">{% for label, count in photo.object_counts.items() %}<span class="chip">{{ label }} × {{ count }}</span>{% endfor %}</div>  <!-- e.g. "chair × 2" -->
+        </section>
+      {% endif %}
+    </div>
 
-  {% if photo.result %}<p><a href="/photos/{{ photo.image_id }}/json">View the full JSON</a></p>{% endif %}  <!-- raw file link -->
+    {% if result and result.relations %}  <!-- detailed level only -->
+      <section class="panel wide">  <!-- full width box under the tables -->
+        <h2>Where objects are <span class="count">{{ result.relations | length }}</span></h2>  <!-- heading with how many relations -->
+        <ul class="relations">{% for r in result.relations %}<li>{{ r }}</li>{% endfor %}</ul> 
+      </section>
+    {% endif %}
+
+    {% if photo.result %}<p><a class="button" href="/photos/{{ photo.image_id }}/json">View the full JSON</a></p>{% endif %}  <!-- raw file link, styled as a button -->
+  </main>
+
+  <footer class="site-footer">OffloadSpotter</footer>
 </body>
 </html>

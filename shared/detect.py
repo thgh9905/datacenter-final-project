@@ -18,7 +18,8 @@ loaded_models = {}
 def load_model(weights=default_model):
     if weights not in loaded_models: # if the model haven't been loaded yet
         from ultralytics import YOLO
-        loaded_models[weights] = YOLO(weights)
+        loaded_models[weights] = YOLO(weights) #load it into memory
+        loaded_models[weights](Image.new("RGB", (640, 640)), verbose=False) # make a throwaway image to mitigate the issue of the first image being slow
     return loaded_models[weights]
 
 def run_model(image_path, weights=default_model): #run model on one image

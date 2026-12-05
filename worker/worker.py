@@ -81,6 +81,8 @@ def main():
     
     config.require("project_id", "jobs_subscription", "bucket_name")
     detect.load_model(args.weights) # load the YOLO model
+    storage.exists("warmup-check")  # making a throwaway so that the first photo doesn't take a longer time to process
+    database.get_photo("warmup-check")
     
     subscriber = pubsub_v1.SubscriberClient() # creates the connection to pub/sub and logs in using google cloud credentials
     subscription = subscriber.subscription_path(config.project_id, config.jobs_subscription) # makes the subscription's full name

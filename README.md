@@ -1,6 +1,6 @@
 # OffloadSpotter
 
-Thomas Ghirmatsion · Individual Project
+**Team Members:** Thomas Ghirmatsion (Individual Project)
 
 OffloadSpotter is a service that can detect objects in a user’s photo that’s processed either locally, or by workers in Google Cloud VMs, which is determined automatically by which option the client predicts will finish sooner. Every photo processed, and its results, ends up in a website, which acts as a library where the user can browse and search for photos and see which objects are found in each one.  
 

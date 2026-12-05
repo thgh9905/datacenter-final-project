@@ -7,10 +7,10 @@ OffloadSpotter is a service that can detect objects in a user’s photo that’s
 ## 1. Install Dependencies
 Run every command below from the project's root directory.
 ```bash
-python3 -m venv venv                                                         # create a private Python environment
-source venv/bin/activate                                                     # turn it on (needed in every new terminal)
+python3 -m venv venv                                         # create a private Python environment
+source venv/bin/activate                                     # turn it on (needed in every new terminal)
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # CPU-only PyTorch (avoids a multi-GB GPU download)
-pip install -r requirements.txt                                              # everything else, including YOLO
+pip install -r requirements.txt                              # everything else, including YOLO
 ```
 
 ## 2. Set up Google Cloud (you only need to do this once)
@@ -19,19 +19,19 @@ pip install -r requirements.txt                                              # e
 gcloud auth login                                                          
 gcloud config set project YOUR_PROJECT_ID                                    
 gcloud auth application-default login                                       
-gcloud auth application-default set-quota-project YOUR_PROJECT_ID            # I had to bill the API calls to the same project
+gcloud auth application-default set-quota-project YOUR_PROJECT_ID     # I had to bill the API calls to the same project
 gcloud services enable storage.googleapis.com pubsub.googleapis.com firestore.googleapis.com compute.googleapis.com   # Enable the 4 services needed
-gcloud storage buckets create gs://YOUR_BUCKET_NAME --location=us-west3      # create the storage bucket, us-west3 is close to where I'm at
-gcloud firestore databases create --location=us-west3                       # create the database
-gcloud pubsub topics create jobs                                             # create the job queue
+gcloud storage buckets create gs://YOUR_BUCKET_NAME --location=us-west3   # create the storage bucket, us-west3 is close to where I'm at
+gcloud firestore databases create --location=us-west3                  # create the database
+gcloud pubsub topics create jobs                                        # create the job queue
 gcloud pubsub subscriptions create jobs-sub --topic=jobs --ack-deadline=60 
 ```
 
 Then create `.env` from the template and fill in your project ID and bucket name:
 
 ```bash
-cp .env.example .env                                                         # copy the example env file
-nano .env                                                                    # you can use any text editor here, you just need to set values for GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
+cp .env.example .env                         # copy the example env file
+nano .env                                    # you can use any text editor here, you just need to set values for GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
 ```
 
 ## 3. Get a Dataset of the test photos
@@ -42,14 +42,14 @@ sorted into simple scenes (1–2 objects) and busy scenes (8+ objects):
 ```bash
 curl -L https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip -o coco128.zip 
 unzip -q coco128.zip                                                         
-mkdir -p photos/all                                                          # the folder the client reads
-for label in coco128/labels/train2017/*.txt; do                              # one label file per image
-  count=$(wc -l < "$label")                                                  # count the number of objects in the image
-  image=coco128/images/train2017/$(basename "$label" .txt).jpg              # the matching photos
+mkdir -p photos/all                                          # the folder the client reads
+for label in coco128/labels/train2017/*.txt; do              # one label file per image
+  count=$(wc -l < "$label")                                  # count the number of objects in the image
+  image=coco128/images/train2017/$(basename "$label" .txt).jpg            # the matching photos
   if [ "$count" -le 2 ]; then cp "$image" photos/all/simple_$(basename "$image") 2>/dev/null; fi   # simple scenes
-  if [ "$count" -ge 8 ]; then cp "$image" photos/all/busy_$(basename "$image") 2>/dev/null; fi     # busy scenes
+  if [ "$count" -ge 8 ]; then cp "$image" photos/all/busy_$(basename "$image") 2>/dev/null; fi   # busy scenes
 done
-mkdir -p photos/test && cp $(ls -d photos/all/* | head -4) photos/test/     # a 4-photo folder for quick testing
+mkdir -p photos/test && cp $(ls -d photos/all/* | head -4) photos/test/    # a 4-photo folder for quick testing
 ```
 
 Any folder containing `.jpg`/`.png` photos can also work.
@@ -58,8 +58,8 @@ Any folder containing `.jpg`/`.png` photos can also work.
 
 ```bash
 python -m shared.detect photos/test/$(ls photos/test | head -1) --level detailed   # YOLO only, prints the JSON (first run downloads yolov8n.pt)
-python -m shared.storage photos/test/$(ls photos/test | head -1)                   # uploads to the bucket and reads JSON back
-python -m shared.database                                                          # writes a test record and searches it
+python -m shared.storage photos/test/$(ls photos/test | head -1)    # uploads to the bucket and reads JSON back
+python -m shared.database                                           # writes a test record and searches it
 python -c "from shared import database; database.get_collection().document('db-test').delete()"   # removes that test record so it can't affect timings
 ```
 
@@ -68,17 +68,17 @@ python -c "from shared import database; database.get_collection().document('db-t
 Use three terminals. In each one, first activate the virtual environment. Run `source venv/bin/activate`.
 
 ```bash
-python -m server.flask_app                     # terminal 1: server at localhost http://127.0.0.1:8080
+python -m server.flask_app       # terminal 1: server at localhost http://127.0.0.1:8080
 ```
 
 ```bash
-python -m worker.worker                        # terminal 2
+python -m worker.worker          # terminal 2
 ```
 
 ```bash
 python -m client.client photos/test --mode cloud   # terminal 3: every photo through the worker
 python -m client.client photos/test --mode local   # every photo processed locally
-python -m client.client photos/test --mode auto    # let the client (decision.py) choose where to process each photo
+python -m client.client photos/test --mode auto   # let the client (decision.py) choose where to process each photo
 ```
 
 Open http://127.0.0.1:8080 (localhost) to see the photo library. Each client line ends in
@@ -90,7 +90,7 @@ Create one server VM and two worker VMs, and open port 8080:
 
 ```bash
 gcloud compute instances create web-server worker-1 worker-2 --zone=us-west3-a --machine-type=e2-standard-2 --boot-disk-size=20GB --image-family=debian-12 --image-project=debian-cloud --scopes=cloud-platform --tags=offload   # 3 VMs, cloud-platform lets them use the services
-gcloud compute firewall-rules create allow-8080 --allow=tcp:8080 --target-tags=offload --source-ranges=0.0.0.0/0   # firewall rule to open up port 8080
+gcloud compute firewall-rules create allow-8080 --allow=tcp:8080 --target-tags=offload --source-ranges=0.0.0.0/0  # firewall rule to open up port 8080
 ```
 
 Copy the project to each VM (`.env` is not in git, so this bundle carries it).
@@ -104,9 +104,9 @@ for vm in web-server worker-1 worker-2; do gcloud compute scp project.tgz $vm:~ 
 **On each VM** (`gcloud compute ssh VM_NAME --zone=us-west3-a`):
 
 ```bash
-tar xzf project.tgz && cd PROJECT_FOLDER                                     # unpack and enter the project
+tar xzf project.tgz && cd PROJECT_FOLDER               # unzip the tar ball and enter the project
 sudo apt update && sudo apt install -y python3-venv libgl1 libglib2.0-0     # Python environments + libraries YOLO needs
-python3 -m venv venv && source venv/bin/activate                            # Python environment
+python3 -m venv venv && source venv/bin/activate   
 ```
 
 **On the `web-server`:**
@@ -120,16 +120,16 @@ nohup gunicorn -w 2 --threads 4 -b 0.0.0.0:8080 server.flask_app:app > server.lo
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt   # CPU PyTorch, then the rest
-nohup python -m worker.worker > worker.log 2>&1 &                            # start the worker in the background
-tail -3 worker.log                                                           # should end with "listening on ..."
+nohup python -m worker.worker > worker.log 2>&1 &               # start the worker in the background
+tail -3 worker.log                                              # should end with "listening on ..."
 ```
 
 **From your local computer:**
 
 ```bash
-gcloud compute instances list                                                # take note of web-server's EXTERNAL_IP
-export SERVER_URL=http://EXTERNAL_IP:8080                                    # client.py uses this as its server
-python -m client.client photos/test --mode cloud                             # 4 photos through the VM workers
+gcloud compute instances list                         # take note of web-server's EXTERNAL_IP
+export SERVER_URL=http://EXTERNAL_IP:8080              # client.py uses this as its server
+python -m client.client photos/test --mode cloud          # 4 photos through the VM workers
 ```
 
 The website is at `http://EXTERNAL_IP:8080`.
@@ -140,10 +140,10 @@ Use the same photos and detail level for every run. Each run writes its own CSV
 in `runs/`.
 
 ```bash
-python -m client.client photos/all --mode local --level detailed             # everything on this computer
-python -m client.client photos/all --mode cloud --level detailed             # everything on the worker VMs
-python -m client.client photos/all --mode auto --level detailed              # decision.py chooses
-python -m client.client photos/all --mode auto --level detailed --threshold 0.5   # auto, biased toward the cloud
+python -m client.client photos/all --mode local --level detailed      # everything on this computer
+python -m client.client photos/all --mode cloud --level detailed     # everything on the worker VMs
+python -m client.client photos/all --mode auto --level detailed       # decision.py chooses
+python -m client.client photos/all --mode auto --level detailed --threshold 0.5  # auto, biased toward the cloud
 ```
 
 **Scaling (1 vs. 2 workers).** One client can send only one photo at a time, so it can
@@ -155,8 +155,8 @@ clients at the same time in two terminals:
 mkdir -p photos/half1 photos/half2
 ls photos/all | awk 'NR % 2 == 1' | xargs -I{} cp photos/all/{} photos/half1/   # odd-numbered photos
 ls photos/all | awk 'NR % 2 == 0' | xargs -I{} cp photos/all/{} photos/half2/   # even-numbered photos
-python -m client.client photos/half1 --mode cloud                            # terminal A
-python -m client.client photos/half2 --mode cloud                            # terminal B, started at the same time
+python -m client.client photos/half1 --mode cloud         # terminal A
+python -m client.client photos/half2 --mode cloud        # terminal B, started at the same time
 ```
 
 Run this once with both workers, and once after stopping one
@@ -180,6 +180,6 @@ Every 10th decision tries the other path, so its timings stay current.
 ## Clean things up and revert everything back
 
 ```bash
-gcloud compute instances delete web-server worker-1 worker-2 --zone=us-west3-a   # delete the VMs (they cost money while running)
-gcloud compute firewall-rules delete allow-8080                                  # remove the firewall rule
+gcloud compute instances delete web-server worker-1 worker-2 --zone=us-west3-a  # delete the VMs (they cost credits while running)
+gcloud compute firewall-rules delete allow-8080    # remove the firewall rule
 ```

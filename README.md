@@ -109,14 +109,14 @@ sudo apt update && sudo apt install -y python3-venv libgl1 libglib2.0-0     # Py
 python3 -m venv venv && source venv/bin/activate                            # Python environment
 ```
 
-**On `web-server`:**
+**On the `web-server`:**
 
 ```bash
 pip install flask gunicorn google-cloud-storage google-cloud-firestore google-cloud-pubsub   # the server does not need YOLO
 nohup gunicorn -w 2 --threads 4 -b 0.0.0.0:8080 server.flask_app:app > server.log 2>&1 &   # 2 processes x 4 threads, in the background
 ```
 
-**On `worker-1` and `worker-2`:**
+**On the worker VMs (in this case, `worker-1` and `worker-2`):**
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt   # CPU PyTorch, then the rest
@@ -124,7 +124,7 @@ nohup python -m worker.worker > worker.log 2>&1 &                            # s
 tail -3 worker.log                                                           # should end with "listening on ..."
 ```
 
-**From your computer:**
+**From your local computer:**
 
 ```bash
 gcloud compute instances list                                                # take note of web-server's EXTERNAL_IP
@@ -134,7 +134,7 @@ python -m client.client photos/test --mode cloud                             # 4
 
 The website is at `http://EXTERNAL_IP:8080`.
 
-## 7. Reproducing the experiments
+## 7. More testing (this time involving the cloud)
 
 Use the same photos and detail level for every run. Each run writes its own CSV
 in `runs/`.
@@ -161,12 +161,6 @@ python -m client.client photos/half2 --mode cloud                            # t
 
 Run this once with both workers, and once after stopping one
 (`pkill -f worker.worker` on `worker-2`).
-
-**Crash test.** Start a `--mode cloud` run, then on a worker VM run
-`pkill -f worker.worker` while a job is in progress, and start the worker again.
-The worker acknowledges a job only after saving its results, so Pub/Sub makes the
-unfinished job available again and the next free worker processes it. The photo
-appears once on the website.
 
 ## How the decision is made
 

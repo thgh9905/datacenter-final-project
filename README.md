@@ -2,40 +2,16 @@
 
 Thomas Ghirmatsion · Individual Project
 
-## Project layout
+OffloadSpotter is a service that can detect objects in a user’s photo that’s processed either locally, or by workers in Google Cloud VMs, which is determined automatically by which option the client predicts will finish sooner. Every photo processed, and its results, ends up in a website, which acts as a library where the user can browse and search for photos and see which objects are found in each one.  
 
-```
-.
-├── .env.example          template for your settings (copy to .env)
-├── requirements.txt      Python packages
-├── shared/               used by the client, server, and workers
-│   ├── config.py         reads settings from .env
-│   ├── detect.py         YOLOv8n detection, JSON at 3 detail levels, thumbnails
-│   ├── storage.py        Cloud Storage uploads and downloads
-│   └── database.py       Firestore records and queries
-├── server/               runs on the web server VM
-│   ├── flask_app.py      REST API + website
-│   └── templates/        index.html, photo.html, style.css
-├── worker/
-│   └── worker.py         pulls jobs from Pub/Sub, runs detection, saves results
-└── client/               runs on the local computer
-    ├── client.py         processes a folder of photos; logs timings to runs/*.csv
-    └── decision.py       chooses local or cloud for each photo
-```
+## What you need:
 
-Run every command below from the project's top folder (the one containing
-`requirements.txt`), and always start programs with `python -m ...`. Running a
-file directly (for example `python client/client.py`) fails with
-`No module named 'shared'`.
-
-## Requirements
-
-- Linux or macOS, Python 3.10 or newer
-- The Google Cloud CLI (`gcloud`), logged in to a project with billing enabled
+- Python 3.10+
+- The Google Cloud CLI (`gcloud`)
   - (on Ubuntu: `sudo snap install google-cloud-cli --classic`)
 
 ## 1. Install
-
+Run every command below from the project's root directory.
 ```bash
 python3 -m venv venv                                                         # create a private Python environment
 source venv/bin/activate                                                     # turn it on (needed in every new terminal)
@@ -82,7 +58,7 @@ done
 mkdir -p photos/test && cp $(ls -d photos/all/* | head -4) photos/test/     # a 4-photo folder for quick checks
 ```
 
-Any folder of `.jpg`/`.png` photos also works.
+Any folder containing `.jpg`/`.png` photos can also work.
 
 ## 4. Quick checks (each piece alone)
 
@@ -165,7 +141,7 @@ export SERVER_URL=http://EXTERNAL_IP:8080                                    # c
 python -m client.client photos/test --mode cloud                             # 4 photos through the VM workers
 ```
 
-The website is at `http://EXTERNAL_IP:8080` (http, not https).
+The website is at `http://EXTERNAL_IP:8080`.
 
 ## 7. Reproducing the experiments
 
@@ -179,8 +155,9 @@ python -m client.client photos/all --mode auto --level detailed              # d
 python -m client.client photos/all --mode auto --level detailed --threshold 0.5   # auto, biased toward the cloud
 ```
 
-**Scaling (1 vs. 2 workers).** One client sends one photo at a time, so it can
-keep only one worker busy. To load the queue, split the photos and run two
+**Scaling (1 vs. 2 workers).** One client can send only one photo at a time, so it can
+keep only one worker busy. 
+To load the queue, split the photos into two different folders and run two
 clients at the same time in two terminals:
 
 ```bash
@@ -209,24 +186,11 @@ For each photo, `client/decision.py` compares two estimates built from the last
 local estimate = average YOLO time on this computer
 cloud estimate = this photo's file size / measured upload speed
                + average wait from "upload finished" to "result ready"
-choose cloud if  cloud estimate x threshold < local estimate   (threshold defaults to 1.0)
+Chooses cloud if  cloud estimate x threshold < local estimate   (threshold defaults to 1.0)
 ```
 
 Until each path has 3 finished jobs, it alternates between them to calibrate.
 Every 10th decision tries the other path, so its timings stay current.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `No module named 'shared'` | Run from the top folder, using `python -m ...` |
-| `Missing settings: project_id` | `.env` is missing or not in the top folder |
-| `DefaultCredentialsError` | Run `gcloud auth application-default login` |
-| `404 ... not found` (topic, subscription or database) | Create it with the commands in step 2 |
-| `403 PermissionDenied` on a VM | The VM needs `--scopes=cloud-platform`; or give the Compute Engine default service account the Storage Object Admin, Pub/Sub Editor and Cloud Datastore User roles |
-| `libGL.so.1: cannot open shared object file` | `sudo apt install -y libgl1 libglib2.0-0` |
-| Cloud photos stay "queued" | No worker is running: check `worker.log` on the worker VMs |
-| Website does not load | Use `http://`, check the `allow-8080` firewall rule, and check `server.log` |
 
 ## Clean things up and revert everything back
 

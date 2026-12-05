@@ -71,7 +71,7 @@ python -c "from shared import database; database.get_collection().document('db-t
 
 ## 5. Run everything on one computer
 
-Use three terminals. In each one, first run `source venv/bin/activate`.
+Use three terminals. In each one, first activate the virtual environment. Run `source venv/bin/activate`.
 
 ```bash
 python -m server.flask_app                     # terminal 1: server at localhost http://127.0.0.1:8080

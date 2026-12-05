@@ -23,21 +23,21 @@ pip install -r requirements.txt                                              # e
 
 ```bash
 gcloud auth login                                                          
-gcloud config set project YOUR_PROJECT_ID                                    # choose the project
+gcloud config set project YOUR_PROJECT_ID                                    
 gcloud auth application-default login                                       
 gcloud auth application-default set-quota-project YOUR_PROJECT_ID            # I had to bill the API calls to the same project
-gcloud services enable storage.googleapis.com pubsub.googleapis.com firestore.googleapis.com compute.googleapis.com   # Enable the 4 services
-gcloud storage buckets create gs://YOUR_BUCKET_NAME --location=us-west3      # photo storage, us-west3 is close to where I'm at
-gcloud firestore databases create --location=us-west3                       # the database
-gcloud pubsub topics create jobs                                             # the job queue
-gcloud pubsub subscriptions create jobs-sub --topic=jobs --ack-deadline=60  # where the workers pull jobs
+gcloud services enable storage.googleapis.com pubsub.googleapis.com firestore.googleapis.com compute.googleapis.com   # Enable the 4 services needed
+gcloud storage buckets create gs://YOUR_BUCKET_NAME --location=us-west3      # create the storage bucket, us-west3 is close to where I'm at
+gcloud firestore databases create --location=us-west3                       # create the database
+gcloud pubsub topics create jobs                                             # create the job queue
+gcloud pubsub subscriptions create jobs-sub --topic=jobs --ack-deadline=60 
 ```
 
 Then create `.env` from the template and fill in your project ID and bucket name:
 
 ```bash
 cp .env.example .env                                                         # copy the example env file
-nano .env                                                                    # you can use any text editor here, you just need to set GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
+nano .env                                                                    # you can use any text editor here, you just need to set values for GCP_PROJECT and GCS_BUCKET (no quotes, no spaces)
 ```
 
 ## 3. Get test photos
@@ -46,16 +46,16 @@ The experiments use COCO128 (the first 128 images of COCO's 2017 training set),
 sorted into simple scenes (1–2 objects) and busy scenes (8+ objects):
 
 ```bash
-curl -L https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip -o coco128.zip   # should be about 7 MB
+curl -L https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip -o coco128.zip 
 unzip -q coco128.zip                                                         
 mkdir -p photos/all                                                          # the folder the client reads
 for label in coco128/labels/train2017/*.txt; do                              # one label file per image
-  count=$(wc -l < "$label")                                                  # number of objects in the image
-  image=coco128/images/train2017/$(basename "$label" .txt).jpg              # the matching photo
-  if [ "$count" -le 2 ]; then cp "$image" photos/all/simple_$(basename "$image") 2>/dev/null; fi   # simple scene
-  if [ "$count" -ge 8 ]; then cp "$image" photos/all/busy_$(basename "$image") 2>/dev/null; fi     # busy scene
+  count=$(wc -l < "$label")                                                  # count the number of objects in the image
+  image=coco128/images/train2017/$(basename "$label" .txt).jpg              # the matching photos
+  if [ "$count" -le 2 ]; then cp "$image" photos/all/simple_$(basename "$image") 2>/dev/null; fi   # simple scenes
+  if [ "$count" -ge 8 ]; then cp "$image" photos/all/busy_$(basename "$image") 2>/dev/null; fi     # busy scenes
 done
-mkdir -p photos/test && cp $(ls -d photos/all/* | head -4) photos/test/     # a 4-photo folder for quick checks
+mkdir -p photos/test && cp $(ls -d photos/all/* | head -4) photos/test/     # a 4-photo folder for quick testing
 ```
 
 Any folder containing `.jpg`/`.png` photos can also work.
